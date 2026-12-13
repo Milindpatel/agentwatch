@@ -27,6 +27,7 @@ agentwatch = ["corpus/*.md", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
