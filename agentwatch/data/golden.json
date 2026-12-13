@@ -1,0 +1,18 @@
+[
+  {"question": "Why do indexes slow down writes?", "note": "db-indexes"},
+  {"question": "Which isolation level makes transactions behave as if they ran one after another?", "note": "db-transactions"},
+  {"question": "Why can a read replica return stale data?", "note": "db-replication"},
+  {"question": "How big should a database connection pool be?", "note": "db-connection-pools"},
+  {"question": "How many round trips does a TCP handshake cost before data flows?", "note": "net-tcp-handshake"},
+  {"question": "Why lower the DNS TTL before a migration?", "note": "net-dns"},
+  {"question": "When is least connections load balancing better than round robin?", "note": "net-load-balancing"},
+  {"question": "What does HTTP/2 multiplexing fix and what does it not fix?", "note": "net-http2"},
+  {"question": "Why can't you average p95 latency across servers?", "note": "obs-percentiles"},
+  {"question": "What is the traceparent header used for in distributed tracing?", "note": "obs-tracing"},
+  {"question": "Should alerts fire on CPU usage or on symptoms like error rate?", "note": "obs-alerting"},
+  {"question": "What is an error budget burn rate alert?", "note": "obs-slos"},
+  {"question": "Why are short-lived credentials safer than long-lived keys?", "note": "sec-least-privilege"},
+  {"question": "Where should API keys and database passwords be stored?", "note": "sec-secrets"},
+  {"question": "How do you defend an AI agent against prompt injection?", "note": "sec-prompt-injection"},
+  {"question": "What status code and header should a rate limited API return?", "note": "sec-rate-limits"}
+]
