@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Dashboards match the generator
+        run: |
+          python deploy/grafana/build_dashboards.py
+          git diff --exit-code deploy/grafana/dashboards
+
+  prometheus-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: promtool check and unit tests
+        run: |
+          docker run --rm -v "$PWD/deploy/prometheus:/p" -w /p --entrypoint promtool prom/prometheus:v3.5.0 \
+            check rules rules/recording.yml rules/alerts.yml
+          docker run --rm -v "$PWD/deploy/prometheus:/p" -w /p/tests --entrypoint promtool prom/prometheus:v3.5.0 \
+            test rules alerts_test.yml
+      - name: Alertmanager config
+        run: |
+          docker run --rm -v "$PWD/deploy/alertmanager:/a" --entrypoint amtool prom/alertmanager:v0.28.1 \
+            check-config /a/alertmanager.yml
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agentwatch .
+      - name: Smoke test the image
+        run: |
+          docker run -d --name aw -p 8000:8000 agentwatch
+          for i in $(seq 1 20); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs -X POST localhost:8000/ask -H 'Content-Type: application/json' \
+            -d '{"question": "Why lower the DNS TTL before a migration?", "user": "ci"}'
+          curl -fs localhost:8000/metrics | grep agent_requests_total
