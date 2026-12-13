@@ -1,0 +1,31 @@
+{
+  "python": "3.13.18",
+  "results": {
+    "bare": {
+      "requests": 3600,
+      "mean_ms": 0.407,
+      "p50_ms": 0.333,
+      "p95_ms": 0.49,
+      "spans_per_request": 0,
+      "otlp_bytes_per_request": null
+    },
+    "traced": {
+      "requests": 3600,
+      "mean_ms": 0.631,
+      "p50_ms": 0.506,
+      "p95_ms": 0.807,
+      "spans_per_request": 5.78,
+      "otlp_bytes_per_request": null,
+      "added_mean_ms_vs_bare": 0.224
+    },
+    "exported": {
+      "requests": 3600,
+      "mean_ms": 0.612,
+      "p50_ms": 0.504,
+      "p95_ms": 0.781,
+      "spans_per_request": 5.78,
+      "otlp_bytes_per_request": 2265,
+      "added_mean_ms_vs_bare": 0.205
+    }
+  }
+}

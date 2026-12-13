@@ -1,0 +1,7 @@
+baseline              181 req  p95 13.7s  err 0.0  tool_err 0.0  $108.51/h  heavy $0.0/h  jsd 0.0012  grounded 1.0  -> none
+error_spike           105 req  p95 13.41s  err 0.3905  tool_err 0.0  $87.01/h  heavy $0.0/h  jsd 0.0022  grounded 1.0  -> AgentHighErrorRate
+slow_model             50 req  p95 42.5s  err 0.0  tool_err 0.0  $62.3/h  heavy $0.0/h  jsd 0.0081  grounded 1.0  -> AgentSlowResponses
+tool_errors            74 req  p95 14.88s  err 0.0  tool_err 0.2881  $104.17/h  heavy $0.0/h  jsd 0.0018  grounded 0.84  -> AgentToolErrors
+heavy_user            141 req  p95 14.13s  err 0.0  tool_err 0.0  $174.22/h  heavy $63.34/h  jsd 0.0039  grounded 1.0  -> AgentSpendBurnHigh, AgentUserSpendHigh
+topic_shift           174 req  p95 13.78s  err 0.0  tool_err 0.0  $105.45/h  heavy $0.0/h  jsd 0.3033  grounded 1.0  -> AgentTopicDrift
+quality_regression    127 req  p95 14.41s  err 0.0  tool_err 0.0  $99.39/h  heavy $0.0/h  jsd 0.0026  grounded 0.05  -> AgentAnswerGroundednessLow
