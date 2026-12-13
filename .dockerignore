@@ -1,0 +1,6 @@
+.git
+.venv
+**/__pycache__
+bench/results
+deploy
+tests

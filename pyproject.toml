@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentwatch"
+version = "0.1.0"
+description = "A tool-using research agent on the Claude API with tracing, metrics, alerts and drift tracking."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "anthropic>=2.20,<3",
+  "opentelemetry-sdk>=1.46,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.46,<2",
+  "prometheus-client>=0.26,<1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "pyyaml>=6", "ruff>=0.17"]
+
+[tool.setuptools.packages.find]
+include = ["agentwatch*"]
+
+[tool.setuptools.package-data]
+agentwatch = ["corpus/*.md", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "A", "SIM"]
