@@ -1,0 +1,37 @@
+groups:
+  - name: agentwatch-recording
+    interval: 30s
+    rules:
+      - record: agent:requests:rate5m
+        expr: sum(rate(agent_requests_total[5m]))
+
+      # Errors over requests that reached the model (budget refusals are not errors).
+      - record: agent:request_error_ratio:rate5m
+        expr: |
+          (sum(rate(agent_requests_total{status=~"error|max_turns"}[5m])) or vector(0))
+          /
+          clamp_min(sum(rate(agent_requests_total{status!="budget_exceeded"}[5m])), 1e-9)
+
+      - record: agent:request_latency_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(agent_request_duration_seconds_bucket[5m])))
+
+      - record: agent:request_latency_seconds:p50_5m
+        expr: histogram_quantile(0.50, sum by (le) (rate(agent_request_duration_seconds_bucket[5m])))
+
+      - record: agent:llm_latency_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, model) (rate(agent_llm_call_duration_seconds_bucket[5m])))
+
+      - record: agent:tool_error_ratio:rate5m
+        expr: |
+          (sum(rate(agent_tool_calls_total{status="error"}[5m])) or vector(0))
+          /
+          clamp_min(sum(rate(agent_tool_calls_total[5m])), 1e-9)
+
+      - record: agent:tokens:rate5m
+        expr: sum by (model, kind) (rate(agent_tokens_total[5m]))
+
+      - record: agent:spend_usd_per_hour:rate1h
+        expr: sum(rate(agent_cost_usd_total[1h])) * 3600
+
+      - record: agent:user_spend_usd_per_hour:rate15m
+        expr: sum by (user) (rate(agent_user_cost_usd_total[15m])) * 3600

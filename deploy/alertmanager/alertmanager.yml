@@ -1,0 +1,17 @@
+route:
+  receiver: agent-webhook
+  group_by: [alertname, user]
+  group_wait: 30s
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="page"]
+      receiver: agent-webhook
+      repeat_interval: 1h
+
+receivers:
+  # The agent's /alerts route counts and logs notifications, which shows
+  # delivery end to end. Swap in Slack, PagerDuty or email for real use.
+  - name: agent-webhook
+    webhook_configs:
+      - url: http://agent:8000/alerts
+        send_resolved: true

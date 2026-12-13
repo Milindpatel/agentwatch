@@ -1,0 +1,109 @@
+# Every alert has a runbook entry in docs/runbooks.md. Numeric thresholds are
+# repeated in the `threshold` annotation; a test checks the two agree, and the
+# load run reads them from here so its report uses the same numbers.
+groups:
+  - name: agentwatch-alerts
+    rules:
+      - alert: AgentDown
+        expr: up{job="agentwatch"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: The research agent is not answering scrapes.
+          runbook: docs/runbooks.md#agentdown
+
+      - alert: AgentHighErrorRate
+        # Needs some traffic, so one failure at 3 a.m. doesn't page anyone.
+        expr: agent:request_error_ratio:rate5m > 0.05 and agent:requests:rate5m > 0.05
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: More than 5% of agent requests are failing.
+          threshold: "0.05"
+          runbook: docs/runbooks.md#agenthigherrorrate
+
+      - alert: AgentSlowResponses
+        expr: agent:request_latency_seconds:p95_5m > 20
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: p95 agent response time is above 20 seconds.
+          threshold: "20"
+          runbook: docs/runbooks.md#agentslowresponses
+
+      - alert: AgentToolErrors
+        expr: agent:tool_error_ratio:rate5m > 0.1
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: More than 10% of tool calls are failing.
+          threshold: "0.1"
+          runbook: docs/runbooks.md#agenttoolerrors
+
+      - alert: AgentSpendBurnHigh
+        # At the last hour's rate, today's spend would pass the daily budget.
+        expr: agent:spend_usd_per_hour:rate1h * 24 > scalar(max(agent_daily_budget_usd))
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Spend is on course to pass the daily budget.
+          runbook: docs/runbooks.md#agentspendburnhigh
+
+      - alert: AgentDailySpendOverBudget
+        expr: sum(increase(agent_cost_usd_total[24h])) > scalar(max(agent_daily_budget_usd))
+        labels:
+          severity: page
+        annotations:
+          summary: Spend over the last 24 hours is above the daily budget.
+          runbook: docs/runbooks.md#agentdailyspendoverbudget
+
+      - alert: AgentUserSpendHigh
+        expr: agent:user_spend_usd_per_hour:rate15m > scalar(max(agent_user_hourly_budget_usd))
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: User {{ $labels.user }} is spending above the per-user hourly budget.
+          runbook: docs/runbooks.md#agentuserspendhigh
+
+      - alert: AgentTopicDrift
+        expr: max(agent_topic_drift_jsd) > 0.1
+        for: 30m
+        labels:
+          severity: ticket
+        annotations:
+          summary: The mix of question topics has moved away from the baseline.
+          threshold: "0.1"
+          runbook: docs/runbooks.md#agenttopicdrift
+
+      - alert: AgentAnswerGroundednessLow
+        expr: max(agent_answer_groundedness) < 0.7
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Recent answers are less supported by the notes they cite.
+          threshold: "0.7"
+          runbook: docs/runbooks.md#agentanswergroundednesslow
+
+      - alert: AgentEvalScoreLow
+        expr: agent_eval_score{suite="golden"} < 0.8
+        labels:
+          severity: ticket
+        annotations:
+          summary: The weekly golden eval scored below 0.8.
+          threshold: "0.8"
+          runbook: docs/runbooks.md#agentevalscorelow
+
+      - alert: AgentEvalStale
+        expr: time() - agent_eval_last_run_timestamp_seconds > 8 * 86400
+        labels:
+          severity: ticket
+        annotations:
+          summary: The golden eval has not run for more than 8 days.
+          runbook: docs/runbooks.md#agentevalstale

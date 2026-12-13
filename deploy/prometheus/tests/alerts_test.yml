@@ -1,0 +1,135 @@
+# Run with: promtool test rules deploy/prometheus/tests/alerts_test.yml
+rule_files:
+  - ../rules/recording.yml
+  - ../rules/alerts.yml
+
+evaluation_interval: 30s
+
+tests:
+  - name: error spike pages, healthy traffic does not
+    interval: 1m
+    input_series:
+      - series: 'agent_requests_total{status="ok"}'
+        values: "0+90x20"
+      - series: 'agent_requests_total{status="error"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: AgentHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: More than 5% of agent requests are failing.
+              threshold: "0.05"
+              runbook: docs/runbooks.md#agenthigherrorrate
+
+  - name: one percent errors stays quiet
+    interval: 1m
+    input_series:
+      - series: 'agent_requests_total{status="ok"}'
+        values: "0+99x20"
+      - series: 'agent_requests_total{status="error"}'
+        values: "0+1x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: AgentHighErrorRate
+        exp_alerts: []
+
+  - name: slow responses page after five minutes
+    interval: 1m
+    input_series:
+      - series: 'agent_request_duration_seconds_bucket{le="10"}'
+        values: "0+0x20"
+      - series: 'agent_request_duration_seconds_bucket{le="20"}'
+        values: "0+0x20"
+      - series: 'agent_request_duration_seconds_bucket{le="30"}'
+        values: "0+60x20"
+      - series: 'agent_request_duration_seconds_bucket{le="+Inf"}'
+        values: "0+60x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AgentSlowResponses
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: AgentSlowResponses
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: p95 agent response time is above 20 seconds.
+              threshold: "20"
+              runbook: docs/runbooks.md#agentslowresponses
+
+  - name: one user over the hourly budget
+    interval: 1m
+    input_series:
+      - series: 'agent_user_cost_usd_total{user="heavyuser01"}'
+        values: "0+0.5x40"
+      - series: 'agent_user_cost_usd_total{user="lightuser02"}'
+        values: "0+0.05x40"
+      - series: "agent_user_hourly_budget_usd"
+        values: "10x40"
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: AgentUserSpendHigh
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              user: heavyuser01
+            exp_annotations:
+              summary: User heavyuser01 is spending above the per-user hourly budget.
+              runbook: docs/runbooks.md#agentuserspendhigh
+
+  - name: spend on course to pass the daily budget
+    interval: 1m
+    input_series:
+      - series: 'agent_cost_usd_total{model="claude-opus-5-5"}'
+        values: "0+0.1x60"
+      - series: "agent_daily_budget_usd"
+        values: "50x60"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: AgentSpendBurnHigh
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: Spend is on course to pass the daily budget.
+              runbook: docs/runbooks.md#agentspendburnhigh
+
+  - name: topic drift held for thirty minutes
+    interval: 1m
+    input_series:
+      - series: "agent_topic_drift_jsd"
+        values: "0.2x45"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: AgentTopicDrift
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: AgentTopicDrift
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: The mix of question topics has moved away from the baseline.
+              threshold: "0.1"
+              runbook: docs/runbooks.md#agenttopicdrift
+
+  - name: agent down
+    interval: 1m
+    input_series:
+      - series: 'up{job="agentwatch", instance="agent:8000"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: AgentDown
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              job: agentwatch
+              instance: agent:8000
+            exp_annotations:
+              summary: The research agent is not answering scrapes.
+              runbook: docs/runbooks.md#agentdown
