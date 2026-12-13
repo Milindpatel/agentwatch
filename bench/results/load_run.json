@@ -1,0 +1,317 @@
+{
+  "settings": {
+    "users": 30,
+    "think_time_mean_s": 12.0,
+    "phase_scale": 1.0,
+    "model_priced_as": "claude-opus-5-5",
+    "backend": "offline (simulated latency and token counts)",
+    "daily_budget_usd": 3500.0,
+    "user_hourly_budget_usd": 10.0,
+    "drift_window": 100,
+    "settle_s": 30.0
+  },
+  "thresholds": {
+    "AgentHighErrorRate": 0.05,
+    "AgentSlowResponses": 20.0,
+    "AgentToolErrors": 0.1,
+    "AgentTopicDrift": 0.1,
+    "AgentAnswerGroundednessLow": 0.7,
+    "AgentEvalScoreLow": 0.8
+  },
+  "phases": [
+    {
+      "phase": "baseline",
+      "injected": "normal traffic, baseline topic mix",
+      "metrics": {
+        "seconds": 120.0,
+        "requests": 181,
+        "requests_per_s": 1.51,
+        "by_status": {
+          "ok": 181,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 9.33,
+        "latency_p95_s": 13.7,
+        "llm_call_p95_s": 5.58,
+        "llm_calls": 524,
+        "input_tokens": 325601,
+        "output_tokens": 115734,
+        "cost_usd": 3.6171,
+        "cost_per_request_usd": 0.01998,
+        "spend_usd_per_hour": 108.51,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 4.83,
+        "topic_drift_jsd": 0.0012,
+        "answer_groundedness": 1.0,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "error_spike",
+      "injected": "15% of model calls fail",
+      "metrics": {
+        "seconds": 60.0,
+        "requests": 105,
+        "requests_per_s": 1.75,
+        "by_status": {
+          "ok": 64,
+          "error": 41,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.3905,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 7.06,
+        "latency_p95_s": 13.41,
+        "llm_call_p95_s": 5.6,
+        "llm_calls": 255,
+        "input_tokens": 126964,
+        "output_tokens": 47122,
+        "cost_usd": 1.4503,
+        "cost_per_request_usd": 0.01381,
+        "spend_usd_per_hour": 87.01,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 6.8,
+        "topic_drift_jsd": 0.0022,
+        "answer_groundedness": 1.0,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": true,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "slow_model",
+      "injected": "30% of model calls +12 s",
+      "metrics": {
+        "seconds": 60.0,
+        "requests": 50,
+        "requests_per_s": 0.83,
+        "by_status": {
+          "ok": 50,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 20.33,
+        "latency_p95_s": 42.5,
+        "llm_call_p95_s": 18.58,
+        "llm_calls": 148,
+        "input_tokens": 89253,
+        "output_tokens": 34067,
+        "cost_usd": 1.0384,
+        "cost_per_request_usd": 0.02077,
+        "spend_usd_per_hour": 62.3,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 3.77,
+        "topic_drift_jsd": 0.0081,
+        "answer_groundedness": 1.0,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": true,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "tool_errors",
+      "injected": "25% of tool calls fail",
+      "metrics": {
+        "seconds": 60.0,
+        "requests": 74,
+        "requests_per_s": 1.23,
+        "by_status": {
+          "ok": 74,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.2881,
+        "latency_p50_s": 10.45,
+        "latency_p95_s": 14.88,
+        "llm_call_p95_s": 5.64,
+        "llm_calls": 251,
+        "input_tokens": 156294,
+        "output_tokens": 55558,
+        "cost_usd": 1.7363,
+        "cost_per_request_usd": 0.02346,
+        "spend_usd_per_hour": 104.17,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 5.83,
+        "topic_drift_jsd": 0.0018,
+        "answer_groundedness": 0.84,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": true,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "heavy_user",
+      "injected": "one user runs 8 sessions with no pauses",
+      "metrics": {
+        "seconds": 60.0,
+        "requests": 141,
+        "requests_per_s": 2.35,
+        "by_status": {
+          "ok": 141,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 9.44,
+        "latency_p95_s": 14.13,
+        "llm_call_p95_s": 5.76,
+        "llm_calls": 410,
+        "input_tokens": 252806,
+        "output_tokens": 94642,
+        "cost_usd": 2.9041,
+        "cost_per_request_usd": 0.0206,
+        "spend_usd_per_hour": 174.22,
+        "heavy_user_spend_usd_per_hour": 63.34,
+        "max_other_user_spend_usd_per_hour": 6.37,
+        "topic_drift_jsd": 0.0039,
+        "answer_groundedness": 1.0,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": true,
+        "AgentUserSpendHigh": true,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "topic_shift",
+      "injected": "questions swing to security",
+      "metrics": {
+        "seconds": 120.0,
+        "requests": 174,
+        "requests_per_s": 1.45,
+        "by_status": {
+          "ok": 174,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 8.97,
+        "latency_p95_s": 13.78,
+        "llm_call_p95_s": 5.62,
+        "llm_calls": 518,
+        "input_tokens": 315064,
+        "output_tokens": 112737,
+        "cost_usd": 3.515,
+        "cost_per_request_usd": 0.0202,
+        "spend_usd_per_hour": 105.45,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 5.72,
+        "topic_drift_jsd": 0.3033,
+        "answer_groundedness": 1.0,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": true,
+        "AgentAnswerGroundednessLow": false
+      }
+    },
+    {
+      "phase": "quality_regression",
+      "injected": "answers use the wrong note, uncited",
+      "metrics": {
+        "seconds": 90.0,
+        "requests": 127,
+        "requests_per_s": 1.41,
+        "by_status": {
+          "ok": 127,
+          "error": 0,
+          "refused": 0,
+          "budget_exceeded": 0,
+          "max_turns": 0
+        },
+        "error_ratio": 0.0,
+        "tool_error_ratio": 0.0,
+        "latency_p50_s": 8.71,
+        "latency_p95_s": 14.41,
+        "llm_call_p95_s": 5.71,
+        "llm_calls": 369,
+        "input_tokens": 226404,
+        "output_tokens": 78960,
+        "cost_usd": 2.4848,
+        "cost_per_request_usd": 0.01957,
+        "spend_usd_per_hour": 99.39,
+        "heavy_user_spend_usd_per_hour": 0.0,
+        "max_other_user_spend_usd_per_hour": 5.73,
+        "topic_drift_jsd": 0.0026,
+        "answer_groundedness": 0.05,
+        "daily_budget_usd": 3500.0,
+        "user_hourly_budget_usd": 10.0
+      },
+      "crossed": {
+        "AgentHighErrorRate": false,
+        "AgentSlowResponses": false,
+        "AgentToolErrors": false,
+        "AgentSpendBurnHigh": false,
+        "AgentUserSpendHigh": false,
+        "AgentTopicDrift": false,
+        "AgentAnswerGroundednessLow": true
+      }
+    }
+  ]
+}
