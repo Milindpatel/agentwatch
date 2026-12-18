@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .config import Settings
 from .drift import load_baseline, read_log, weekly_report
-from .evals import run_eval
+from .evals import print_faithfulness_eval, run_eval, run_faithfulness_eval
 from .server import build_agent, make_server, schedule_eval
 from .telemetry import setup_tracing
 
@@ -32,9 +32,14 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("question")
     ask.add_argument("--user", default="cli")
     sub.add_parser("eval", help="run the golden eval and print the score")
+    sub.add_parser("eval-faithfulness", help="compare lexical and replayed judge scores offline")
     report = sub.add_parser("drift-report", help="weekly drift summary from a request log")
     report.add_argument("log", type=Path)
     args = parser.parse_args(argv)
+
+    if args.command == "eval-faithfulness":
+        print_faithfulness_eval(run_faithfulness_eval())
+        return 0
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = Settings.from_env()

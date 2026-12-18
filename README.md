@@ -42,6 +42,21 @@ trace, and the Anthropic SDK forwards the context to the API. Span and attribute
 names follow the OpenTelemetry GenAI semantic conventions, which is what Langfuse
 reads to show model calls, tokens and cost.
 
+## Offline faithfulness comparison
+
+```bash
+python -m agentwatch eval-faithfulness
+```
+
+The fixed answers in `agentwatch/data/faithfulness.json` include a factual
+paraphrase, contradictions, a wrong number, and a partially supported answer.
+The report shows the existing lexical groundedness score next to an offline
+judge score (the fraction of labeled claims supported by the cited note), the
+signed difference and any unsupported claims. The offline judge replays the
+curated claim verdicts; it does not infer support for arbitrary answers or
+measure a live LLM judge. No API key or network connection is needed. These
+cases are separate from the weekly golden score so its meaning stays the same.
+
 ## Quick start
 
 ```bash
