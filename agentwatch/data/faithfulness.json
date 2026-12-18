@@ -1,0 +1,66 @@
+[
+  {
+    "id": "dns-exact",
+    "question": "Why lower the DNS TTL before a migration?",
+    "note": "net-dns",
+    "answer": "Before a planned migration, lower the TTL a day ahead so the change spreads quickly. [net-dns]",
+    "claims": [
+      {
+        "text": "Lower the TTL a day ahead so the change spreads quickly.",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "dns-paraphrase",
+    "question": "Why lower the DNS TTL before a migration?",
+    "note": "net-dns",
+    "answer": "Shorten the caching lifetime before switching addresses so the updated address propagates sooner. [net-dns]",
+    "claims": [
+      {
+        "text": "Reducing the caching lifetime before a migration helps the new address propagate sooner.",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "indexes-contradiction",
+    "question": "How do indexes affect writes?",
+    "note": "db-indexes",
+    "answer": "Indexes speed up writes. [db-indexes]",
+    "claims": [
+      {
+        "text": "Indexes speed up writes.",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "tcp-wrong-number",
+    "question": "How much latency does TLS add to a TCP connection?",
+    "note": "net-tcp-handshake",
+    "answer": "TLS adds at least 9 more round trips. [net-tcp-handshake]",
+    "claims": [
+      {
+        "text": "TLS adds at least nine more round trips.",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "indexes-mixed",
+    "question": "How do indexes affect reads and writes?",
+    "note": "db-indexes",
+    "answer": "Indexes speed up reads. Indexes speed up writes. [db-indexes]",
+    "claims": [
+      {
+        "text": "Indexes speed up reads.",
+        "supported": true
+      },
+      {
+        "text": "Indexes speed up writes.",
+        "supported": false
+      }
+    ]
+  }
+]
