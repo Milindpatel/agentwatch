@@ -24,17 +24,20 @@ def test_faithfulness_comparison():
 
 
 def test_reference_judge_requires_exact_labeled_evidence():
-    cases = [{
-        "id": "test",
-        "question": "How do indexes affect writes?",
-        "answer": "Indexes speed up writes.",
-        "note": "indexes",
-        "claims": [{"text": "Indexes speed up writes.", "supported": False}],
-    }]
+    cases = [
+        {
+            "id": "test",
+            "question": "How do indexes affect writes?",
+            "answer": "Indexes speed up writes.",
+            "note": "indexes",
+            "claims": [{"text": "Indexes speed up writes.", "supported": False}],
+        }
+    ]
     note_text = "Indexes slow down writes."
     judge = ReferenceFaithfulnessJudge(cases, {"indexes": note_text})
     assert judge.judge_faithfulness(cases[0]["question"], cases[0]["answer"], note_text) == (
-        0.0, ["Indexes speed up writes."]
+        0.0,
+        ["Indexes speed up writes."],
     )
     with pytest.raises(ValueError, match="No reference judgment"):
         judge.judge_faithfulness(cases[0]["question"], cases[0]["answer"], "Different evidence")
