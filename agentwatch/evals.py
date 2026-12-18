@@ -48,26 +48,53 @@ def run_eval(agent: ResearchAgent, path: Path = GOLDEN, suite: str = "golden") -
 class FaithfulnessCase:
     id: str
     lexical_score: float
-    judge_score: float
+    reference_score: float
     unsupported_claims: list[str]
+
+
+class ReferenceFaithfulnessJudge:
+    """Replay hand-labeled judgments for exact question, answer and evidence triples."""
+
+    def __init__(self, cases: list[dict], notes: dict[str, str]):
+        self._judgments: dict[tuple[str, str, str], tuple[float, list[str]]] = {}
+        for item in cases:
+            claims = item["claims"]
+            if not claims:
+                raise ValueError(f"Faithfulness case '{item['id']}' must contain at least one claim")
+            unsupported = [claim["text"] for claim in claims if not claim["supported"]]
+            key = (item["question"], item["answer"], notes[item["note"]])
+            self._judgments[key] = ((len(claims) - len(unsupported)) / len(claims), unsupported)
+
+    def judge_faithfulness(self, question: str, answer: str, cited_note_text: str) -> tuple[float, list[str]]:
+        """Return the reference score and unsupported claims for a labeled input.
+
+        Reject inputs without an exact reference judgment rather than guessing.
+        """
+        key = (question, answer, cited_note_text)
+        if key not in self._judgments:
+            raise ValueError("No reference judgment for this question, answer and cited note text")
+        score, unsupported = self._judgments[key]
+        return score, list(unsupported)
 
 
 def run_faithfulness_eval(path: Path = FAITHFULNESS_GOLDEN) -> list[FaithfulnessCase]:
     """Compare lexical scores with replayed, labeled claim judgments on fixed answers.
 
-    The offline judge replays fixture verdicts. A live semantic judge can be
+    The reference judge replays fixture verdicts. A live semantic judge can be
     evaluated against these labels later; this run never calls a model.
     """
     notes = {note.id: f"{note.id}: {note.title}\n\n{note.body}" for note in load_corpus()}
+    items = json.loads(path.read_text(encoding="utf-8"))
+    judge = ReferenceFaithfulnessJudge(items, notes)
     rows = []
-    for item in json.loads(path.read_text(encoding="utf-8")):
-        claims = item["claims"]
-        unsupported = [claim["text"] for claim in claims if not claim["supported"]]
+    for item in items:
+        note_text = notes[item["note"]]
+        score, unsupported = judge.judge_faithfulness(item["question"], item["answer"], note_text)
         rows.append(
             FaithfulnessCase(
                 id=item["id"],
-                lexical_score=groundedness(item["answer"], {item["note"]: notes[item["note"]]}),
-                judge_score=(len(claims) - len(unsupported)) / len(claims),
+                lexical_score=groundedness(item["answer"], {item["note"]: note_text}),
+                reference_score=score,
                 unsupported_claims=unsupported,
             )
         )
@@ -76,9 +103,9 @@ def run_faithfulness_eval(path: Path = FAITHFULNESS_GOLDEN) -> list[Faithfulness
 
 def print_faithfulness_eval(cases: list[FaithfulnessCase]) -> None:
     print("Offline faithfulness eval (replayed fixture judgments)")
-    print(f"{'Case':<24} {'Lexical':>8} {'Judge':>8} {'Gap':>8}")
+    print(f"{'Case':<24} {'Lexical':>8} {'Reference':>9} {'Gap':>8}")
     for case in cases:
-        gap = case.judge_score - case.lexical_score
-        print(f"{case.id:<24} {case.lexical_score:8.3f} {case.judge_score:8.3f} {gap:+8.3f}")
+        gap = case.reference_score - case.lexical_score
+        print(f"{case.id:<24} {case.lexical_score:8.3f} {case.reference_score:9.3f} {gap:+8.3f}")
         for claim in case.unsupported_claims:
             print(f"  Unsupported: {claim}")
